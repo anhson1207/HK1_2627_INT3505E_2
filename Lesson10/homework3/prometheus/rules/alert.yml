@@ -1,0 +1,14 @@
+groups:
+  - name: flask-red
+    rules:
+      - alert: ApiP95High
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(flask_http_request_duration_seconds_bucket{job="flask-api"}[5m]))) > 1
+          and
+          sum(increase(flask_http_request_duration_seconds_count{job="flask-api"}[5m])) >= 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Flask API p95 latency above 1 second"
+          description: "p95 > 1s for 5 minutes, with at least 20 requests in the last 5 minutes."
